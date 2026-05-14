@@ -1,27 +1,29 @@
 const nodemailer = require("nodemailer");
-require("dotenv").config();
 
 const sendEmail = async (to, subject, text) => {
   try {
-    
+
     let transporter = nodemailer.createTransport({
-      service: "gmail",
+      host: "sandbox.smtp.mailtrap.io",
+      port: 2525,
       auth: {
-        user: process.env.EMAIL_USER,        // 👈 apna gmail
-        pass: process.env.EMAIL_PASS,     // 👈 app password
-      },
+        user: "ca225e94bc468f",
+        pass: "5ee2ebd86533a8"
+      }
     });
 
     await transporter.sendMail({
-      from: "Pizza App",
+      from: '"Pizza App" <test@mail.com>',
       to,
       subject,
       text,
     });
 
-    console.log("Email sent successfully ✅");
+    console.log("REAL EMAIL SENT ✅");
+
   } catch (error) {
-    console.log("Email error ❌", error);
+    console.log("EMAIL ERROR ❌");
+    console.log(error.message);
   }
 };
 

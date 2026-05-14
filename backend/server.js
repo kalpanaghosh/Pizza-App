@@ -18,6 +18,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/pizzas', require('./routes/pizzaRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/payment', require('./routes/paymentRoutes'));
+app.use('/api/inventory', require('./routes/inventoryRoutes'));
 app.use("/api/admin", adminRoutes);
 
 app.use((err, req, res, next) => {

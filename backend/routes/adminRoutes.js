@@ -13,28 +13,53 @@ router.get("/orders", async (req, res) => {
 
 router.put("/order/:id", async (req, res) => {
   try {
-    console.log("COLLECTION NAME:", Order.collection.name);
-    console.log("ID FROM FRONTEND:", req.params.id);
-    
-    const allOrders = await Order.find();
-    console.log("ALL ORDERS:", allOrders);
-
-    const order = await Order.findById(req.params.id);
-    console.log("FOUND ORDER:", order);
-
+    const order = await Order.findById(req.params.id).populate("user");
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
     }
 
-    order.status = req.body.status;
+    order.status = req.body.status || "delivered";
     await order.save();
+
+    if (order.user && order.user.email) {
+      await sendEmail(
+        order.user.email,
+        "Order Status Update - PizzaHub",
+        `Your order (#${order._id.toString().slice(-6)}) status has been updated to: ${order.status}.`
+      );
+    }
 
     res.json(order);
   } catch (err) {
-    console.log("ERROR:", err);
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Update Inventory Stock
+router.put("/inventory/:category/:id", async (req, res) => {
+  try {
+    const Inventory = require("../models/Inventory");
+    const item = await Inventory.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ message: "Item not found" });
+    }
+    item.quantity = req.body.stock;
+    await item.save();
+
+    // Check low stock
+    if (item.quantity <= item.minThreshold) {
+      await sendEmail(
+        "admin@pizzahub.com",
+        "Low Stock Alert: " + item.ingredient,
+        `Alert: The stock for ${item.ingredient} is running low (${item.quantity} left). Please restock.`
+      );
+    }
+    res.json(item);
+  } catch (err) {
+    console.log(err);
     res.status(500).json({ message: err.message });
   }
 });
 
 module.exports = router;
-
